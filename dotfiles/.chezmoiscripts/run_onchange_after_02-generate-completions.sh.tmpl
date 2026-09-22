@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# mise.toml hash: {{ include "private_dot_config/mise/config.toml" | sha256sum }}
+# mise.toml hash: {{ include "private_dot_config/mise/config.toml.tmpl" | sha256sum }}
 
 ZSH_COMP_DIR="{{ .xdgDataDir }}/zsh/completions"
 BASH_COMP_DIR="{{ .xdgDataDir }}/bash/completions"
