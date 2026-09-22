@@ -1,0 +1,9 @@
+Host *
+	CanonicalizeHostname always
+	CanonicalDomains lab.kzzk.org
+	CanonicalizeMaxDots 0
+	CanonicalizeFallbackLocal yes
+
+Host *.lab.kzzk.org
+	User jkazimierczak
+	StrictHostKeyChecking no
