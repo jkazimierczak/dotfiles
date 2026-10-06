@@ -14,6 +14,8 @@ alias cp='cp -iv'
 alias mv='mv -iv'
 
 alias chap='chezmoi apply'
+alias chedit='code {{ .xdgDataDir }}/chezmoi'
+alias chcd='cd {{ .xdgDataDir }}/chezmoi'
 
 # TODO: Check if ansible is installed (in home/bin)
 alias gotoAnsibleVenv='cd ~/tools/ansible-latest'
