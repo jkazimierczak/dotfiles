@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Scan the staged snapshot (what is about to be committed) for secrets.
+set -euo pipefail
+
+if [[ "${SKIP_TRUFFLEHOG:-}" == "1" ]]; then
+  echo "pre-commit: trufflehog skipped (SKIP_TRUFFLEHOG=1)" >&2
+  exit 0
+fi
+
+if command -v trufflehog >/dev/null 2>&1; then
+  scanner=(trufflehog)
+elif command -v mise >/dev/null 2>&1 && mise which trufflehog >/dev/null 2>&1; then
+  scanner=(mise exec -- trufflehog)
+else
+  echo "pre-commit: trufflehog not found. Run 'chezmoi apply && mise install', or set SKIP_TRUFFLEHOG=1 to bypass." >&2
+  exit 1
+fi
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+git checkout-index --all --prefix="$tmp/"
+"${scanner[@]}" filesystem "$tmp" --fail --no-update
