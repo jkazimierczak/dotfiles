@@ -2,3 +2,5 @@ fonts:
   nerd_fonts:
     - name: 0xProto
       version: v3.5.1
+    - name: Monaspace
+      version: v3.5.1

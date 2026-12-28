@@ -1,4 +1,7 @@
 theme = Atom One Dark
-font-family = "0xProto Nerd Font Mono"
+
+# font-family = "0xProto Nerd Font Mono"
+# font-family = "Monaspace"
+font-size = 10.25
 
 config-file = ?auto/theme.ghostty
