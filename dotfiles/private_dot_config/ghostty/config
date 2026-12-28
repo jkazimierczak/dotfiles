@@ -1,7 +1,11 @@
 theme = Atom One Dark
 
-# font-family = "0xProto Nerd Font Mono"
-# font-family = "Monaspace"
-font-size = 10.25
+font-size = 10.5
+
+#font-family = "0xProto Nerd Font Mono"
+#font-family = "MonaspiceNe Nerd Font"
+
+# font-family = "Paper Mono"
+#adjust-cell-height=20%
 
 config-file = ?auto/theme.ghostty
