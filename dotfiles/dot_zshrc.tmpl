@@ -57,10 +57,6 @@ if [ -d "{{ .xdgDataDir }}/zsh/zsh-completions/src" ]; then
     fpath+={{ .xdgDataDir }}/zsh/zsh-completions/src
 fi
 
-# Load Completions
-#############################################
-autoload -Uz compinit
-compinit -d "{{ .xdgCacheDir }}/zsh/zcompdump-${ZSH_VERSION}"
 
 # SOURCE Dotfiles
 #############################################
@@ -77,12 +73,17 @@ for configFileLocation in "${configFileLocations[@]}"; do
         done < <(find "${configFileLocation}" \
             -maxdepth 3 \
             -type f \
-            -name '*.zsh' \
-            -o -name '*.sh' | sort)
+            \( -name '*.zsh' -o -name '*.sh' \) \
+            | sort)
     fi
 done
 
 unset configFileLocations configFileLocation
+
+# Load Completions
+#############################################
+autoload -Uz compinit
+compinit -d "{{ .xdgCacheDir }}/zsh/zcompdump-${ZSH_VERSION}"
 
 
 alias sourcea='source ${HOME}/.zshrc' # Source this file to apply changes in the current shell
