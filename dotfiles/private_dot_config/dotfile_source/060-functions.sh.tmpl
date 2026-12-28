@@ -5,3 +5,26 @@ mcd() {
   mkdir -pv "$1"
   cd "$1" || exit
 }
+
+repomix() {
+  if ! has repomix; then
+    print -u2 "repomix: not installeddupajasia"
+    return 127
+  fi
+
+  if [[ " $* " == *" --copy "* ]]; then
+    if ! has wl-copy; then
+      print -u2 "repomix: wl-copy not found (install wl-clipboard)"
+      return 127
+    fi
+
+    local args=()
+    local a
+    for a in "$@"; do
+      [[ "$a" == "--copy" ]] || args+=("$a")
+    done
+    command repomix "${args[@]}" --stdout | wl-copy
+  else
+    command repomix "$@"
+  fi
+}
