@@ -1,0 +1,9 @@
+# Managed by vscode-extensions. 'restore' only installs, never uninstalls.
+editorconfig.editorconfig
+jinliming2.vscode-go-template
+k--kato.intellij-idea-keybindings
+pkief.copy-branch-name
+pkief.material-icon-theme
+tamasfe.even-better-toml
+timonwong.shellcheck
+zhuangtongfa.material-theme

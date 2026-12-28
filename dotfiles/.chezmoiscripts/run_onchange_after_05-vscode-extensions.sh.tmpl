@@ -1,0 +1,10 @@
+{{- if .isDesktop -}}
+#!/usr/bin/env bash
+
+set -eu
+
+# extensions.txt hash: {{ include "private_dot_config/private_Code/extensions.txt" | sha256sum }}
+
+echo "--- Restoring VS Code extensions (additive) ---"
+"{{ .chezmoi.homeDir }}/bin/vscode-extensions" restore
+{{- end }}

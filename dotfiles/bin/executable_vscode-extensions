@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# vscode-extensions: back up and restore VS Code extensions via a plain-text list.
+#   backup [--prune]  write installed extensions to the list (default: union, never drops entries)
+#   restore           install listed extensions that are missing (never uninstalls)
+#   status            show drift between installed extensions and the list
+set -euo pipefail
+export LC_ALL=C
+
+LIST="${VSCODE_EXTENSIONS_LIST:-$HOME/.local/share/chezmoi/dotfiles/private_dot_config/private_Code/extensions.txt}"
+
+die() { echo "error: $*" >&2; exit 1; }
+
+# Lowercased, sorted, unique IDs of installed extensions
+installed() {
+  { code --list-extensions 2>/dev/null || true; } | tr '[:upper:]' '[:lower:]' | sed '/^$/d' | sort -u
+}
+
+# Lowercased, sorted, unique IDs from the list (skips comments and blank lines)
+listed() {
+  [[ -f "$LIST" ]] || return 0
+  { grep -vE '^\s*(#|$)' "$LIST" || true; } | tr '[:upper:]' '[:lower:]' | sort -u
+}
+
+cmd_backup() {
+  command -v code >/dev/null || die "'code' CLI not found"
+  local current new
+  current="$(installed)"
+  [[ -n "$current" ]] || die "no extensions detected; refusing to overwrite the list"
+
+  if [[ "${1:-}" == "--prune" ]]; then
+    new="$current"
+  else
+    new="$(printf '%s\n%s\n' "$(listed)" "$current" | sed '/^$/d' | sort -u)"
+  fi
+
+  mkdir -p "$(dirname "$LIST")"
+  {
+    echo "# Managed by vscode-extensions. 'restore' only installs, never uninstalls."
+    printf '%s\n' "$new"
+  } > "$LIST"
+  echo "Wrote $(printf '%s\n' "$new" | wc -l) extensions to $LIST"
+}
+
+cmd_restore() {
+  if ! command -v code >/dev/null; then
+    echo "VS Code CLI not found, skipping restore"
+    return 0
+  fi
+  local have want id
+  have="$(installed)"
+  want="$(listed)"
+  [[ -n "$want" ]] || { echo "Extension list is empty, nothing to restore"; return 0; }
+
+  while IFS= read -r id; do
+    if ! grep -qx -- "$id" <<<"$have"; then
+      echo "Installing $id"
+      code --install-extension "$id" --force >/dev/null || echo "failed: $id" >&2
+    fi
+  done <<<"$want"
+}
+
+cmd_status() {
+  command -v code >/dev/null || die "'code' CLI not found"
+  local have want
+  have="$(installed)"
+  want="$(listed)"
+
+  echo "== Installed but not in list (run 'backup' to add) =="
+  comm -23 <(printf '%s\n' "$have") <(printf '%s\n' "$want") | sed '/^$/d' || true
+  echo "== In list but not installed (run 'restore') =="
+  comm -13 <(printf '%s\n' "$have") <(printf '%s\n' "$want") | sed '/^$/d' || true
+}
+
+case "${1:-}" in
+  backup)  shift; cmd_backup "$@" ;;
+  restore) cmd_restore ;;
+  status)  cmd_status ;;
+  *) echo "usage: vscode-extensions {backup [--prune]|restore|status}" >&2; exit 2 ;;
+esac
