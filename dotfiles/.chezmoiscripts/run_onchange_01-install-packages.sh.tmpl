@@ -3,8 +3,13 @@
 
 set -euo pipefail
 
+{{- $pkgs := .packages.linux.apt }}
+{{- if .isDesktop }}
+{{-   $pkgs = concat $pkgs .packages.linux.apt_desktop }}
+{{- end }}
+
 packages=(
-{{- range .packages.linux.apt }}
+{{- range $pkgs }}
   {{- if kindIs "map" . }}
     {{- if or (not (hasKey . "work")) (eq .work false) (and (hasKey . "work") (eq .work $.work)) }}
       "{{ .name }}"

@@ -1,5 +1,6 @@
 {
   "workbench.tree.indent": 24,
+  "scm.defaultViewMode": "tree",
   "files.autoSave": "onWindowChange",
   "files.associations": {
     "*sh.tmpl": "shellscript",

@@ -4,7 +4,11 @@ export XDG_CONFIG_HOME="$HOME/.config"
 export XDG_CACHE_HOME="$HOME/.cache"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_STATE_HOME="$HOME/.local/state"
-export XDG_RUNTIME_DIR="$HOME/.local/run"
+
+# Collides with Electron apps
+# as it overrides systemd's real /run/user/<uid> runtime dir
+# Keep it disabled
+# export XDG_RUNTIME_DIR="$HOME/.local/run"
 
 export EDITOR="$(command -v nano)"
 

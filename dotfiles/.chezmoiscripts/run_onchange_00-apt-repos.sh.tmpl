@@ -1,0 +1,28 @@
+{{- if eq .chezmoi.os "linux" -}}
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+# Hash of the repo definitions, so edits to packages.yml trigger a rerun
+# apt_repos hash: {{ .packages.linux.apt_repos | toJson | sha256sum }}
+
+sudo apt-get update
+sudo apt-get install -y wget gpg
+
+{{- range $name, $repo := .packages.linux.apt_repos }}
+{{-   if or (not $repo.desktop_only) $.isDesktop }}
+
+echo "--- apt repo: {{ $name }} ---"
+
+wget -qO- {{ $repo.key_url | quote }} \
+  | sudo gpg --dearmor --yes -o {{ $repo.keyring | quote }}
+
+sudo tee {{ $repo.sources_file | quote }} >/dev/null <<'EOF_{{ $name | upper }}'
+{{ $repo.sources }}
+EOF_{{ $name | upper }}
+
+{{-   end }}
+{{- end }}
+
+sudo apt-get update
+{{- end }}
