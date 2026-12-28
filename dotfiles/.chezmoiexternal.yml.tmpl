@@ -6,3 +6,14 @@
     args:
       - --depth=1
       - --single-branch
+
+{{- if .isDesktop }}
+{{- range .fonts.nerd_fonts }}
+".local/share/fonts/NerdFonts/{{ .name }}":
+  type: "archive"
+  url: "https://github.com/ryanoasis/nerd-fonts/releases/download/{{ .version }}/{{ .name }}.tar.xz"
+  format: "tar.xz"
+  exact: true
+  refreshPeriod: 168h
+{{- end }}
+{{- end }}
